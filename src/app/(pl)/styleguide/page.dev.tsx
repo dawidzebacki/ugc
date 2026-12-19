@@ -66,7 +66,7 @@ function Palette({
 export default function Styleguide() {
   const poster = `${MEDIA}/placeholder-01`;
   return (
-    <div className="flex flex-col gap-16">
+    <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12">
       <header>
         <p className="t-label text-subtle">Faza 2 · tylko poza produkcją</p>
         <h1 className="t-section mt-2">Styleguide</h1>

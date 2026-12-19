@@ -1,9 +1,31 @@
-import { messages } from "@/lib/site";
+import { Hero } from "@/components/home/Hero";
+import {
+  CollabSection,
+  ContactSection,
+  PackagesSection,
+  StudioSection,
+  TestimonialsSection,
+  VideosSection,
+  WhySection,
+} from "@/components/home/Sections";
+import { profile, testimonials, videos } from "../../../content/index.ts";
 
 export default function HomePl() {
+  const featured = videos.find((v) => v.featured);
+  if (!featured)
+    throw new Error(
+      "No featured video (content validation should have caught this)",
+    );
   return (
-    <h1 className="text-3xl font-extrabold uppercase">
-      {messages.pl.placeholderH1}
-    </h1>
+    <>
+      <Hero email={profile.email} featuredSlug={featured.slug} />
+      <VideosSection videos={videos} />
+      <WhySection />
+      <StudioSection />
+      <CollabSection deliveryDays={profile.deliveryDays} />
+      <PackagesSection />
+      <TestimonialsSection items={testimonials} />
+      <ContactSection profile={profile} />
+    </>
   );
 }

@@ -9,4 +9,5 @@ export const profile: Profile = {
     // TODO(dawid): potwierdzić handle @dawidzebacki i podać pełne URL-e
   },
   // calendly: TODO(dawid): opcjonalny link do Calendly
+  // deliveryDays: TODO(dawid): czas oddania filmu w dniach
 };

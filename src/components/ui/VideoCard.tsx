@@ -1,6 +1,8 @@
 import { Sticker } from "@/components/ui/Sticker";
 import { ViewfinderFrame } from "@/components/ui/ViewfinderFrame";
 
+const SIZES = "(min-width: 1280px) 280px, (min-width: 768px) 30vw, 46vw";
+
 export type VideoCardState = "rest" | "preview" | "focus";
 
 // Presentational card for the styleguide. Behaviour (IntersectionObserver, player) is phase 4.
@@ -10,16 +12,19 @@ export function VideoCard({
   meta,
   state = "rest",
   timecode = "00:12 / 00:27",
+  onClick,
 }: {
   title: string;
   posterBase: string;
   meta: string[];
   state?: VideoCardState;
   timecode?: string;
+  onClick?: () => void;
 }) {
   return (
     <button
       type="button"
+      onClick={onClick}
       className={`bg-surface flex w-full flex-col text-left ${state === "focus" ? "outline-volt outline-2 outline-offset-3" : ""}`}
     >
       <span className="order-3 block px-2 pt-2 pb-3 font-semibold">
@@ -31,10 +36,12 @@ export function VideoCard({
           <picture>
             <source
               srcSet={`${posterBase}/poster-540.avif 540w, ${posterBase}/poster.avif 1080w`}
+              sizes={SIZES}
               type="image/avif"
             />
             <source
               srcSet={`${posterBase}/poster-540.webp 540w, ${posterBase}/poster.webp 1080w`}
+              sizes={SIZES}
               type="image/webp"
             />
             <img

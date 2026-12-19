@@ -84,6 +84,7 @@ export const profileSchema = z
       })
       .strict(),
     calendly: z.url().optional(),
+    deliveryDays: z.number().int().positive().optional(),
   })
   .strict();
 
@@ -213,6 +214,12 @@ export function validateContent(input: ContentInput): ContentReport {
     !profileParsed.data.email
   )
     warnings.push("production: profile.email is empty (TODO(dawid))");
+  if (
+    input.siteEnv === "production" &&
+    profileParsed.success &&
+    !profileParsed.data.deliveryDays
+  )
+    warnings.push("production: profile.deliveryDays is not set (TODO(dawid))");
 
   return { errors, warnings };
 }
