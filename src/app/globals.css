@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Phase 0 keeps only the semantic tokens the shell needs.
+   The full set and typography scale arrive in phase 2 (PLAN.md, section 6). */
+@theme {
+  --color-bg: #0c0d0c;
+  --color-surface: #161816;
+  --color-text: #f1f0ea;
+  --color-subtle: #a6a9a1;
+  --color-control: #6e726b;
+  --color-line: #2b2e2b;
+  --color-volt: #d4ff3d;
+  --color-on-volt: #0c0d0c;
+  --color-signal: #ff6a2b;
+
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  scroll-padding-top: 4rem;
+}
+
+body {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-volt);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
