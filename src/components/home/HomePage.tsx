@@ -1,3 +1,4 @@
+import { PersonJsonLd } from "@/components/JsonLd";
 import { AnalyticsContext } from "@/components/AnalyticsContext";
 import { Hero } from "@/components/home/Hero";
 import {
@@ -25,6 +26,7 @@ export function HomePage({ lang, brand }: { lang: Lang; brand?: Brand }) {
     );
   return (
     <>
+      {!brand && <PersonJsonLd />}
       {brand && <AnalyticsContext brand={brand.slug} />}
       {brand && <BrandIntro brand={brand} copy={copy} lang={lang} />}
       <Hero

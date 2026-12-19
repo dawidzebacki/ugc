@@ -3,6 +3,9 @@ import { expect, test } from "@playwright/test";
 const routes = [
   { path: "/", lang: "pl" },
   { path: "/en/", lang: "en" },
+  { path: "/dla/przykladowa-marka/", lang: "pl" },
+  { path: "/en/for/przykladowa-marka/", lang: "en" },
+  { path: "/styleguide/", lang: "pl" },
 ];
 
 for (const { path, lang } of routes) {

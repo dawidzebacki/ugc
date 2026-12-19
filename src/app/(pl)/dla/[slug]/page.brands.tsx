@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HomePage } from "@/components/home/HomePage";
 import { brandPages } from "@/lib/brands";
+import { socialMetadata } from "@/lib/metadata";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -19,6 +20,7 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: brand ? `${brand.name} | Dawid Zębacki UGC` : "Dawid Zębacki UGC",
     robots: { index: false, follow: false },
+    ...socialMetadata("pl", `/dla/${slug}/`),
     alternates: { languages: { pl: `/dla/${slug}/`, en: `/en/for/${slug}/` } },
   };
 }
