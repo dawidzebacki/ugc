@@ -2,7 +2,7 @@ import type { Profile } from "../src/lib/content/schemas.ts";
 
 export const profile: Profile = {
   name: "Dawid Zębacki",
-  email: "", // TODO(dawid): adres kontaktowy
+  email: "Dawid.zebacki.media@gmail.com",
   location: "Pomorze",
   languages: ["pl", "en"],
   socials: {
