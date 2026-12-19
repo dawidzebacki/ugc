@@ -9,7 +9,7 @@ pnpm lint && pnpm typecheck && pnpm build
 pnpm test:e2e   # po pnpm build, serwuje out/
 ```
 
-Hosting: `docs/hosting-vercel.md`.
+Hosting: `docs/hosting-vercel.md`. Start i DNS: `docs/launch.md`.
 
 ## Dodanie filmu
 
