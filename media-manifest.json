@@ -2,7 +2,8 @@
   "placeholder-01": {
     "durationSec": 10,
     "files": {
-      "preview.mp4": 856311,
+      "preview.mp4": 852795,
+      "hero.mp4": 195262,
       "full.mp4": 8614457,
       "poster.avif": 95920,
       "poster.webp": 61508,
@@ -13,7 +14,8 @@
   "placeholder-02": {
     "durationSec": 10,
     "files": {
-      "preview.mp4": 847072,
+      "preview.mp4": 854003,
+      "hero.mp4": 195424,
       "full.mp4": 8683408,
       "poster.avif": 96621,
       "poster.webp": 61986,
@@ -24,7 +26,8 @@
   "placeholder-03": {
     "durationSec": 10,
     "files": {
-      "preview.mp4": 868948,
+      "preview.mp4": 863229,
+      "hero.mp4": 193968,
       "full.mp4": 8676618,
       "poster.avif": 96299,
       "poster.webp": 62280,
@@ -35,7 +38,8 @@
   "placeholder-04": {
     "durationSec": 10,
     "files": {
-      "preview.mp4": 857677,
+      "preview.mp4": 858283,
+      "hero.mp4": 195454,
       "full.mp4": 8633495,
       "poster.avif": 95678,
       "poster.webp": 61572,
@@ -46,7 +50,8 @@
   "placeholder-05": {
     "durationSec": 10,
     "files": {
-      "preview.mp4": 861401,
+      "preview.mp4": 858122,
+      "hero.mp4": 190113,
       "full.mp4": 8679398,
       "poster.avif": 96204,
       "poster.webp": 61870,
@@ -57,7 +62,8 @@
   "placeholder-06": {
     "durationSec": 10,
     "files": {
-      "preview.mp4": 861813,
+      "preview.mp4": 860675,
+      "hero.mp4": 194601,
       "full.mp4": 8629305,
       "poster.avif": 96455,
       "poster.webp": 62110,

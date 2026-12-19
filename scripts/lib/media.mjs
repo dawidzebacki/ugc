@@ -113,6 +113,23 @@ export function encodeVideo(
     join(out, "preview.mp4"),
   ]);
 
+  // Hero preview: lighter (540x960, 5 s, ~0.4 Mb/s, < 300 KB) so the first-screen film
+  // does not hold back LCP on a mid-range Android over 4G.
+  ff([
+    "-ss",
+    previewStart,
+    "-i",
+    source,
+    "-t",
+    String(Math.min(5, duration)),
+    "-an",
+    "-vf",
+    cover(540, 960),
+    ...video(["-b:v", "400k", "-maxrate", "500k", "-bufsize", "800k"]),
+    ...pixfmt,
+    join(out, "hero.mp4"),
+  ]);
+
   // Full: 1080x1920, H.264 + AAC 128 kb/s (audio optional in the source).
   ff([
     "-i",
@@ -177,6 +194,7 @@ export function encodeVideo(
   const files = {};
   for (const f of [
     "preview.mp4",
+    "hero.mp4",
     "full.mp4",
     "poster.avif",
     "poster.webp",

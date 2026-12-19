@@ -27,7 +27,7 @@ export function HeroVideo({
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
     // Start only after the page has loaded, so the poster stays the LCP element and the
-    // 850 KB preview does not compete with it. Autoplay can be refused (e.g. iOS low-power
+    // hero preview does not compete with it. Autoplay can be refused (e.g. iOS low-power
     // mode): the poster simply stays.
     let timer: ReturnType<typeof setTimeout>;
     const start = () => {
@@ -45,7 +45,7 @@ export function HeroVideo({
     const el = video.current;
     if (!el) return;
     const next = !sound;
-    el.src = mediaUrl(slug, next ? "full.mp4" : "preview.mp4");
+    el.src = mediaUrl(slug, next ? "full.mp4" : "hero.mp4");
     el.muted = !next;
     el.loop = !next;
     el.play().catch(() => {});
@@ -78,7 +78,7 @@ export function HeroVideo({
           </picture>
           <video
             ref={video}
-            src={mediaUrl(slug, "preview.mp4")}
+            src={mediaUrl(slug, "hero.mp4")}
             muted
             loop
             playsInline

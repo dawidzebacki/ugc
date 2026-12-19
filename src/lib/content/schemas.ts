@@ -18,6 +18,7 @@ export const STATUSES = ["placeholder", "spec", "live"] as const;
 /** Files every video needs under <MEDIA_BASE>/<slug>/. */
 export const REQUIRED_MEDIA_FILES = [
   "preview.mp4",
+  "hero.mp4",
   "full.mp4",
   "poster.avif",
   "poster.webp",
