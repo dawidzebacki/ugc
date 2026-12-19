@@ -27,7 +27,10 @@ export function WhySection() {
       </ul>
       <div className="mt-10 grid gap-8 md:grid-cols-[minmax(0,1fr)_16rem]">
         <p className="t-body max-w-prose">{c.bio}</p>
-        <PhotoSlot label={c.photo} />
+        <PhotoSlot
+          label={c.photo}
+          photo={{ base: c.photoBase, alt: c.photoAlt }}
+        />
       </div>
     </Section>
   );
@@ -47,12 +50,6 @@ export function StudioSection() {
                 {g}
               </li>
             ))}
-            {/* TODO(dawid): model lampy */}
-            {process.env.SITE_ENV !== "production" && (
-              <li className="text-subtle border-line border-b py-2">
-                {c.lighting}: TODO(dawid): model lampy
-              </li>
-            )}
           </ul>
           <p className="t-body mt-6">{c.solo}</p>
         </div>
@@ -65,7 +62,7 @@ export function CollabSection({ deliveryDays }: { deliveryDays?: number }) {
   const c = home.collab;
   const days =
     deliveryDays !== undefined
-      ? `${c.deliveryPrefix} ${deliveryDays} ${deliveryDays === 1 ? "dzień" : "dni"}.`
+      ? `${c.deliveryPrefix} ${deliveryDays} ${deliveryDays === 1 ? "dnia" : "dni"}.`
       : process.env.SITE_ENV !== "production"
         ? `${c.deliveryPrefix} TODO(dawid) dni.`
         : null;

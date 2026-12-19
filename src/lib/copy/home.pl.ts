@@ -52,6 +52,9 @@ export const home = {
     // approved by Dawid (PLAN.md, section 7)
     bio: "Jestem Dawid, programista z Rumi. Po pracy podnoszę ciężary, biegam po lesie i chodzę na długie spacery z Kirą, wyżłem węgierskim. Moje rekordy z różnych lat to 170 kg w przysiadzie, 140 kg w wyciskaniu i 230 kg w martwym ciągu, a w lesie około 50 km ultra. Dziś wracam do formy publicznie, z danymi z zegarka. Testuję produkty tak, jak będą ich używać Twoi klienci: na treningu, w terenie i przy biurku.",
     photo: "Zdjęcie Dawida",
+    photoBase: "/images/dawid-kira",
+    photoAlt:
+      "Dawid kuca i obejmuje Kirę, wyżła węgierskiego, wieczorem na ulicy.",
   },
   // DRAFT copy
   studio: {
@@ -66,7 +69,6 @@ export const home = {
       "Garmin Fenix 8 (dane z treningów)",
       "Domowa siłownia",
     ],
-    lighting: "Oświetlenie", // TODO(dawid): model lampy
     solo: "Nagrywam sam, więc termin nie zależy od ekipy.",
     photo: "Zdjęcie stanowiska",
   },
@@ -83,7 +85,7 @@ export const home = {
       { title: "Nagranie", body: "Kręcę sam, z produktem w użyciu." },
       { title: "Oddanie", body: "1 runda poprawek w cenie." },
     ],
-    deliveryPrefix: "Oddanie w",
+    deliveryPrefix: "Oddanie do",
     deliverablesTitle: "Co dostajesz",
     deliverables: [
       "Film 9:16 z napisami",
@@ -127,7 +129,7 @@ export const home = {
     lead: "Opisz produkt i pomysł. Resztę ustalimy mailem.",
     calendly: "Umów rozmowę",
     facts: [
-      ["Wycena", "w 24 h po briefie"], // TODO(dawid): potwierdzić czas odpowiedzi
+      ["Wycena", "w 24 h po briefie"],
       ["Języki nagrań", "PL, EN"],
       ["Lokalizacja", "Pomorze"],
     ] as const,
