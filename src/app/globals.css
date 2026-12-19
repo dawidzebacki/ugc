@@ -40,3 +40,73 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Variant B "Dziennik treningowy" (comparison only, phase 2). Same token names. */
+[data-theme="journal"] {
+  --color-bg: #f3efe4;
+  --color-surface: #fbf9f2;
+  --color-text: #1b1a17;
+  --color-subtle: #5a574e;
+  --color-control: #7a766a;
+  --color-line: #d8d2c2;
+  --color-volt: #b33d08;
+  --color-on-volt: #f3efe4;
+}
+
+/* Typography roles (PLAN.md, section 6). */
+.t-display {
+  font-stretch: 75%;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(3rem, 1.5rem + 6vw, 6.5rem);
+  line-height: 0.92;
+}
+.t-section {
+  font-stretch: 75%;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
+  line-height: 1;
+}
+.t-body {
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+@media (min-width: 48rem) {
+  .t-body {
+    font-size: 1.125rem;
+  }
+}
+.t-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Entrance: 300-600 ms, opacity and transform only. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.enter {
+  animation: enter 480ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
+  }
+}
+
+/* Variant B headline: normal width, sentence case. */
+[data-theme="journal"] .t-display {
+  font-stretch: 100%;
+  font-weight: 800;
+  text-transform: none;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
