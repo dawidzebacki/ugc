@@ -34,7 +34,6 @@ Wartości DNS poniżej pochodzą z paneli, więc nie są tu wpisane. Wpisujesz t
 | --------------------------------------- | --------------------------------------------------------------------------------------- |
 | `content/videos.ts`                     | min. 3 prawdziwe filmy `spec`/`live` (styczeń 2027) zamiast 6 placeholderów             |
 | `content/profile.ts`                    | handle'y social (potwierdzić `@dawidzebacki`, pełne URL-e), opcjonalnie Calendly        |
-| `content/profile.ts`                    | `deliveryDays` (powiedziałeś „do tygodnia”, wpisz liczbę, np. 7)                        |
 | `src/components/home/Section.tsx`       | zdjęcie stanowiska (dziś znacznik tylko w dev)                                          |
 | `src/lib/analytics.ts`                  | wybór narzędzia analitycznego (rekomendacja: Umami Cloud Hobby) i podpięcie `transport` |
 | `.env.local`                            | klucze Bunny                                                                            |
