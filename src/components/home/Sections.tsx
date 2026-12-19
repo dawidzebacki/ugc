@@ -5,10 +5,16 @@ import { CopyEmail } from "@/components/ui/CopyEmail";
 import { home } from "@/lib/copy/home.pl";
 import type { Profile, Testimonial, Video } from "@/lib/content/schemas";
 
-export function VideosSection({ videos }: { videos: Video[] }) {
+export function VideosSection({
+  videos,
+  email,
+}: {
+  videos: Video[];
+  email: string;
+}) {
   return (
     <Section id="filmy" label={home.videos.label} title={home.videos.title}>
-      <VideoGrid videos={videos} />
+      <VideoGrid videos={videos} email={email} />
     </Section>
   );
 }

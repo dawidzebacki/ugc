@@ -1,6 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { VideoPlayer } from "@/components/home/VideoPlayer";
 import { FilterButton } from "@/components/ui/FilterButton";
 import { VideoCard } from "@/components/ui/VideoCard";
 import type { Video } from "@/lib/content/schemas";
@@ -11,12 +18,15 @@ import {
   nicheLabel,
   statusLabel,
 } from "@/lib/labels";
-import { MEDIA_BASE } from "@/lib/media";
+import { MEDIA_BASE, mediaUrl } from "@/lib/media";
 
 const NICHE_PARAM = "nisza";
 const FORMAT_PARAM = "format";
 
-type Props = { videos: Video[]; nicheFirst?: Video["niche"] };
+type Props = { videos: Video[]; nicheFirst?: Video["niche"]; email: string };
+
+const FILM_PARAM = "film";
+const MAX_PREVIEWS = 2;
 
 const EVENT = "ugc:urlchange";
 const subscribe = (cb: () => void) => {
@@ -31,7 +41,7 @@ const getSearch = () => window.location.search;
 const getServerSearch = () => "";
 
 /** Niche and format filters. State lives in the URL (?nisza=&format=) and changes without a reload. */
-export function VideoGrid({ videos, nicheFirst }: Props) {
+export function VideoGrid({ videos, nicheFirst, email }: Props) {
   const c = home.videos;
   // The server snapshot is "" so static HTML and first client render both show everything.
   const search = useSyncExternalStore(subscribe, getSearch, getServerSearch);
@@ -45,6 +55,104 @@ export function VideoGrid({ videos, nicheFirst }: Props) {
         ? (nicheFirst ?? null)
         : null;
   const format = fParam && fParam in formatLabel ? fParam : null;
+
+  const filmParam = q.get(FILM_PARAM);
+  const current = videos.find((v) => v.slug === filmParam) ?? null;
+
+  // --- previews: touch = the (up to) 2 cards most in view; mouse = the hovered or focused card.
+  const [inView, setInView] = useState<Record<string, number>>({});
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [canPreview, setCanPreview] = useState(false);
+  const [touch, setTouch] = useState(false);
+  const cards = useRef(new Map<string, HTMLButtonElement>());
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const noHover = window.matchMedia("(hover: none)");
+    const sync = () => {
+      setCanPreview(!reduce.matches);
+      setTouch(noHover.matches);
+    };
+    sync();
+    reduce.addEventListener("change", sync);
+    noHover.addEventListener("change", sync);
+    return () => {
+      reduce.removeEventListener("change", sync);
+      noHover.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!canPreview || !touch) return;
+    const io = new IntersectionObserver(
+      (entries) =>
+        setInView((prev) => {
+          const next = { ...prev };
+          for (const e of entries) {
+            const slug = (e.target as HTMLElement).dataset.card!;
+            if (e.intersectionRatio >= 0.6) next[slug] = e.intersectionRatio;
+            else delete next[slug];
+          }
+          return next;
+        }),
+      { threshold: [0, 0.6, 1] },
+    );
+    cards.current.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [canPreview, touch, videos, niche, format]);
+
+  const playingSet = new Set<string>(
+    !canPreview || current
+      ? []
+      : touch
+        ? Object.entries(inView)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, MAX_PREVIEWS)
+            .map(([slug]) => slug)
+        : hovered
+          ? [hovered]
+          : [],
+  );
+
+  // --- player: open via click (pushState, so Back closes it) or a ?film= deep link.
+  const openFilm = (slug: string) => {
+    const next = new URLSearchParams(window.location.search);
+    next.set(FILM_PARAM, slug);
+    history.pushState(
+      { player: true },
+      "",
+      `${window.location.pathname}?${next}${window.location.hash}`,
+    );
+    window.dispatchEvent(new Event(EVENT));
+  };
+  const changeFilm = useCallback((slug: string) => {
+    const next = new URLSearchParams(window.location.search);
+    next.set(FILM_PARAM, slug);
+    history.replaceState(
+      history.state,
+      "",
+      `${window.location.pathname}?${next}${window.location.hash}`,
+    );
+    window.dispatchEvent(new Event(EVENT));
+  }, []);
+  const closeFilm = useCallback((slug: string) => {
+    if (new URLSearchParams(window.location.search).has(FILM_PARAM)) {
+      if (history.state?.player) history.back();
+      else {
+        const next = new URLSearchParams(window.location.search);
+        next.delete(FILM_PARAM);
+        const qs = next.toString();
+        history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`,
+        );
+        window.dispatchEvent(new Event(EVENT));
+      }
+    }
+    // Focus returns to the card of the film that was last shown.
+    setTimeout(() => cards.current.get(slug)?.focus(), 0);
+  }, []);
 
   function update(key: string, value: string | null) {
     const next = new URLSearchParams(window.location.search);
@@ -97,6 +205,7 @@ export function VideoGrid({ videos, nicheFirst }: Props) {
         {shown.map((v) => (
           <li key={v.slug}>
             <VideoCard
+              slug={v.slug}
               title={v.title.pl}
               posterBase={`${MEDIA_BASE}/${v.slug}`}
               meta={[
@@ -105,20 +214,38 @@ export function VideoGrid({ videos, nicheFirst }: Props) {
                 v.language.toUpperCase(),
                 nicheLabel[v.niche],
               ]}
-              // Phase 4 opens the player from ?film=<slug>; until then the link is only recorded in the URL.
-              onClick={() => {
-                const q = new URLSearchParams(window.location.search);
-                q.set("film", v.slug);
-                history.pushState(
-                  null,
-                  "",
-                  `${window.location.pathname}?${q}${window.location.hash}`,
-                );
+              previewSrc={mediaUrl(v.slug, "preview.mp4")}
+              playing={playingSet.has(v.slug)}
+              cardRef={(el) => {
+                if (el) cards.current.set(v.slug, el);
+                else cards.current.delete(v.slug);
               }}
+              onPointerEnter={() => setHovered(v.slug)}
+              onPointerLeave={() =>
+                setHovered((h) => (h === v.slug ? null : h))
+              }
+              onFocus={() => setHovered(v.slug)}
+              onBlur={() => setHovered((h) => (h === v.slug ? null : h))}
+              onClick={() => openFilm(v.slug)}
             />
           </li>
         ))}
       </ul>
+      {current && (
+        <VideoPlayer
+          key="player"
+          video={current}
+          list={
+            shown.some((v) => v.slug === current.slug)
+              ? shown
+              : [...videos].sort((a, b) => a.order - b.order)
+          }
+          all={videos}
+          email={email}
+          onChange={changeFilm}
+          onClose={() => closeFilm(current.slug)}
+        />
+      )}
     </div>
   );
 }

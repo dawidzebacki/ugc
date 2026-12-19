@@ -19,7 +19,7 @@ export default function HomePl() {
   return (
     <>
       <Hero email={profile.email} featuredSlug={featured.slug} />
-      <VideosSection videos={videos} />
+      <VideosSection videos={videos} email={profile.email} />
       <WhySection />
       <StudioSection />
       <CollabSection deliveryDays={profile.deliveryDays} />

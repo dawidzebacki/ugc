@@ -1,0 +1,364 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Sticker } from "@/components/ui/Sticker";
+import { Telemetry } from "@/components/ui/Telemetry";
+import type { Video } from "@/lib/content/schemas";
+import {
+  formatDuration,
+  formatLabel,
+  nicheLabel,
+  statusLabel,
+} from "@/lib/labels";
+import { mediaUrl } from "@/lib/media";
+
+const tc = (s: number) =>
+  `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+const t = {
+  close: "Zamknij",
+  prev: "Poprzedni film",
+  next: "Następny film",
+  play: "Odtwórz",
+  pause: "Pauza",
+  soundOn: "Włącz dźwięk",
+  soundOff: "Wyłącz dźwięk",
+  progress: "Postęp filmu",
+  details: "Szczegóły",
+  hideDetails: "Ukryj szczegóły",
+  brief: "Brief",
+  approach: "Co zrobiono",
+  result: "Wynik",
+  live: "Zobacz opublikowaną wersję",
+  similar: "Chcę podobny film",
+  hooks: "Warianty hooka",
+  raw: "Surowe",
+  edit: "Montaż",
+  announce: (i: number, n: number, title: string) =>
+    `Film ${i} z ${n}: ${title}`,
+};
+
+/**
+ * Modal player. Phone: full screen, swipe up/down for next/previous.
+ * Desktop: dialog with a side panel. A native <dialog> traps focus and closes on Esc.
+ */
+export function VideoPlayer({
+  video,
+  list,
+  all,
+  email,
+  onChange,
+  onClose,
+}: {
+  video: Video;
+  list: Video[];
+  all: Video[];
+  email: string;
+  onChange: (slug: string) => void;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const media = useRef<HTMLVideoElement>(null);
+  const touchY = useRef<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [time, setTime] = useState({ now: 0, total: video.durationSec });
+  const [raw, setRaw] = useState(false);
+  const [details, setDetails] = useState(false);
+
+  const index = Math.max(
+    0,
+    list.findIndex((v) => v.slug === video.slug),
+  );
+  const go = useCallback(
+    (delta: number) => {
+      if (list.length < 2) return;
+      onChange(list[(index + delta + list.length) % list.length].slug);
+    },
+    [index, list, onChange],
+  );
+
+  // Open as a modal; lock page scroll while it is open.
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (!d.open) d.showModal();
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+      if (d.open) d.close();
+    };
+  }, []);
+
+  // New film (or raw/edit switch): load it and try to play with sound, then muted, then give up quietly.
+  const src = mediaUrl(
+    video.slug,
+    raw && video.rawCompare ? "raw.mp4" : "full.mp4",
+  );
+  useEffect(() => {
+    const el = media.current;
+    if (!el) return;
+    el.muted = false;
+    el.play().catch(() => {
+      el.muted = true;
+      setMuted(true);
+      el.play().catch(() => setPlaying(false));
+    });
+  }, [src]);
+
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "Tab") {
+      // Keep Tab inside the dialog instead of leaving into the browser chrome.
+      const items = [
+        ...e.currentTarget.querySelectorAll<HTMLElement>(
+          "button, a[href], input, [tabindex]:not([tabindex='-1'])",
+        ),
+      ].filter(
+        (el) => el.offsetParent !== null && !el.hasAttribute("disabled"),
+      );
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+    if ((e.target as HTMLElement).tagName === "INPUT") return; // range keeps its own arrows
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      go(1);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      go(-1);
+    }
+  }
+
+  function togglePlay() {
+    const el = media.current;
+    if (!el) return;
+    if (el.paused) el.play().catch(() => {});
+    else el.pause();
+  }
+
+  const group = video.hooksGroup
+    ? all.filter((v) => v.hooksGroup === video.hooksGroup)
+    : [];
+  const mail = `mailto:${email}?subject=${encodeURIComponent(`UGC: podobny do ${video.title.pl}`)}`;
+  const btn =
+    "t-label border-control bg-bg text-text inline-flex min-h-11 min-w-11 items-center justify-center border px-3";
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={video.title.pl}
+      onClose={onClose}
+      onKeyDown={onKeyDown}
+      className="bg-bg text-text md:border-line fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden p-0 backdrop:bg-black/80 md:m-auto md:h-[min(90dvh,56rem)] md:w-[min(64rem,94vw)] md:border"
+    >
+      <div className="grid h-full md:grid-cols-[min(50.6dvh,31.5rem)_1fr]">
+        <div
+          className="relative h-full bg-black"
+          onTouchStart={(e) => (touchY.current = e.touches[0].clientY)}
+          onTouchEnd={(e) => {
+            if (touchY.current === null) return;
+            const dy = e.changedTouches[0].clientY - touchY.current;
+            touchY.current = null;
+            if (Math.abs(dy) > 60) go(dy < 0 ? 1 : -1);
+          }}
+        >
+          <video
+            key={src}
+            ref={media}
+            src={src}
+            poster={mediaUrl(video.slug, "poster.webp")}
+            playsInline
+            loop
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+            onTimeUpdate={(e) =>
+              setTime({
+                now: e.currentTarget.currentTime,
+                total: e.currentTarget.duration || video.durationSec,
+              })
+            }
+            onClick={togglePlay}
+            className="h-full w-full object-contain md:object-cover"
+          />
+          <span
+            aria-hidden="true"
+            className="t-label bg-bg/70 absolute top-3 left-3 flex items-center gap-2 px-2 py-1"
+          >
+            {playing && (
+              <span className="bg-signal inline-block h-2 w-2 rounded-full" />
+            )}
+            {playing ? "REC" : "PAUSE"} {tc(time.now)} / {tc(time.total)}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className={`${btn} absolute top-3 right-3`}
+          >
+            {t.close}
+          </button>
+          <div className="from-bg/0 absolute inset-x-0 bottom-0 flex flex-col gap-2 p-3">
+            <input
+              type="range"
+              aria-label={t.progress}
+              aria-valuetext={`${tc(time.now)} z ${tc(time.total)}`}
+              min={0}
+              max={time.total}
+              step={0.1}
+              value={Math.min(time.now, time.total)}
+              onChange={(e) => {
+                if (media.current)
+                  media.current.currentTime = Number(e.target.value);
+              }}
+              className="accent-volt h-6 w-full"
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={togglePlay} className={btn}>
+                {playing ? t.pause : t.play}
+              </button>
+              <button
+                type="button"
+                aria-pressed={muted}
+                onClick={() => {
+                  if (media.current) media.current.muted = !media.current.muted;
+                }}
+                className={btn}
+              >
+                {muted ? t.soundOn : t.soundOff}
+              </button>
+              <button
+                type="button"
+                onClick={() => go(-1)}
+                className={btn}
+                aria-label={t.prev}
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                onClick={() => go(1)}
+                className={btn}
+                aria-label={t.next}
+              >
+                →
+              </button>
+              <button
+                type="button"
+                aria-expanded={details}
+                onClick={() => setDetails((d) => !d)}
+                className={`${btn} ml-auto md:hidden`}
+              >
+                {details ? t.hideDetails : t.details}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <aside
+          className={`bg-bg border-line overflow-y-auto p-5 md:static md:block md:border-l ${
+            details
+              ? "absolute inset-x-0 bottom-0 z-10 max-h-[65dvh] border-t"
+              : "hidden"
+          }`}
+        >
+          <div className="flex flex-wrap gap-1.5">
+            <Sticker tone={video.status === "live" ? "signal" : "neutral"}>
+              {statusLabel[video.status]}
+            </Sticker>
+            <Sticker>{formatLabel[video.format]}</Sticker>
+            <Sticker>{formatDuration(video.durationSec)}</Sticker>
+            <Sticker>{video.language.toUpperCase()}</Sticker>
+            <Sticker>{nicheLabel[video.niche]}</Sticker>
+          </div>
+          <h2 className="t-section mt-4 text-3xl">{video.title.pl}</h2>
+          {video.telemetry && video.telemetry.length > 0 && (
+            <div className="mt-3">
+              <Telemetry items={video.telemetry} />
+            </div>
+          )}
+          <dl className="mt-5 flex flex-col gap-4">
+            {(
+              [
+                ["brief", t.brief],
+                ["approach", t.approach],
+                ["result", t.result],
+              ] as const
+            ).map(([key, label]) =>
+              video[key] ? (
+                <div key={key}>
+                  <dt className="t-label text-subtle">{label}</dt>
+                  <dd className="t-body">{video[key]!.pl}</dd>
+                </div>
+              ) : null,
+            )}
+          </dl>
+
+          {group.length > 1 && (
+            <div role="group" aria-label={t.hooks} className="mt-6">
+              <p className="t-label text-subtle">{t.hooks}</p>
+              <ul className="mt-2 flex gap-2">
+                {group.map((g, i) => (
+                  <li key={g.slug}>
+                    <button
+                      type="button"
+                      aria-pressed={g.slug === video.slug}
+                      aria-label={`${t.hooks}: ${String.fromCharCode(65 + i)}, ${g.title.pl}`}
+                      onClick={() => onChange(g.slug)}
+                      className={`${btn} ${g.slug === video.slug ? "bg-volt text-on-volt border-volt" : ""}`}
+                    >
+                      {String.fromCharCode(65 + i)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {video.rawCompare && (
+            <div className="mt-6">
+              <button
+                type="button"
+                aria-pressed={raw}
+                onClick={() => setRaw((r) => !r)}
+                className={btn}
+              >
+                {raw ? t.raw : t.edit}
+              </button>
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-col items-start gap-3">
+            {video.liveUrl && (
+              <a
+                href={video.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="t-label underline underline-offset-4"
+              >
+                {t.live}
+              </a>
+            )}
+            <a
+              href={mail}
+              className="t-label bg-volt text-on-volt border-volt inline-flex min-h-11 items-center border px-5 font-semibold"
+            >
+              {t.similar}
+            </a>
+          </div>
+        </aside>
+      </div>
+      <p aria-live="polite" className="sr-only">
+        {t.announce(index + 1, list.length, video.title.pl)}
+      </p>
+    </dialog>
+  );
+}
