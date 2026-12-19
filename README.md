@@ -9,4 +9,4 @@ pnpm lint && pnpm typecheck && pnpm build
 pnpm test:e2e   # po pnpm build, serwuje out/
 ```
 
-Hosting: `docs/cloudflare-pages.md`.
+Hosting: `docs/hosting-vercel.md`.
