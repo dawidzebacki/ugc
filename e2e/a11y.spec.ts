@@ -1,7 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const pages = ["/", "/en/"];
+const pages = [
+  "/",
+  "/en/",
+  "/dla/przykladowa-marka/",
+  "/en/for/przykladowa-marka/",
+];
 
 for (const path of pages) {
   test(`axe: ${path} has no WCAG 2.2 AA violations`, async ({ page }) => {

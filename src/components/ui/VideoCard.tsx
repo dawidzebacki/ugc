@@ -29,6 +29,7 @@ export function VideoCard({
   onFocus,
   onBlur,
   cardRef,
+  playPrefix = "Odtwórz: ",
 }: {
   slug?: string;
   title: string;
@@ -44,6 +45,7 @@ export function VideoCard({
   onFocus?: () => void;
   onBlur?: () => void;
   cardRef?: (el: HTMLButtonElement | null) => void;
+  playPrefix?: string;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
@@ -76,7 +78,7 @@ export function VideoCard({
       className={`bg-surface flex w-full flex-col text-left ${state === "focus" ? "outline-volt outline-2 outline-offset-3" : ""}`}
     >
       <span className="order-3 block px-2 pt-2 pb-3 font-semibold">
-        <span className="sr-only">Odtwórz: </span>
+        <span className="sr-only">{playPrefix}</span>
         {title}
       </span>
       <ViewfinderFrame className="order-1">

@@ -4,39 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Sticker } from "@/components/ui/Sticker";
 import { Telemetry } from "@/components/ui/Telemetry";
 import type { Video } from "@/lib/content/schemas";
-import {
-  formatDuration,
-  formatLabel,
-  nicheLabel,
-  statusLabel,
-} from "@/lib/labels";
+import { formatDuration, statusLabel } from "@/lib/labels";
+import { track } from "@/lib/analytics";
+import type { GridCopy } from "@/lib/copy";
+import { fmt } from "@/lib/fmt";
+import type { Lang } from "@/lib/site";
 import { mediaUrl } from "@/lib/media";
 
 const tc = (s: number) =>
   `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-
-const t = {
-  close: "Zamknij",
-  prev: "Poprzedni film",
-  next: "Następny film",
-  play: "Odtwórz",
-  pause: "Pauza",
-  soundOn: "Włącz dźwięk",
-  soundOff: "Wyłącz dźwięk",
-  progress: "Postęp filmu",
-  details: "Szczegóły",
-  hideDetails: "Ukryj szczegóły",
-  brief: "Brief",
-  approach: "Co zrobiono",
-  result: "Wynik",
-  live: "Zobacz opublikowaną wersję",
-  similar: "Chcę podobny film",
-  hooks: "Warianty hooka",
-  raw: "Surowe",
-  edit: "Montaż",
-  announce: (i: number, n: number, title: string) =>
-    `Film ${i} z ${n}: ${title}`,
-};
 
 /**
  * Modal player. Phone: full screen, swipe up/down for next/previous.
@@ -47,6 +23,8 @@ export function VideoPlayer({
   list,
   all,
   email,
+  copy,
+  lang,
   onChange,
   onClose,
 }: {
@@ -54,10 +32,14 @@ export function VideoPlayer({
   list: Video[];
   all: Video[];
   email: string;
+  copy: GridCopy;
+  lang: Lang;
   onChange: (slug: string) => void;
   onClose: () => void;
 }) {
+  const t = copy.player;
   const dialog = useRef<HTMLDialogElement>(null);
+  const completed = useRef<string | null>(null);
   const media = useRef<HTMLVideoElement>(null);
   const touchY = useRef<number | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -77,6 +59,11 @@ export function VideoPlayer({
     },
     [index, list, onChange],
   );
+
+  // One video_open per film shown; video_complete is reported once per film when 95% is reached.
+  useEffect(() => {
+    track("video_open", { slug: video.slug });
+  }, [video.slug]);
 
   // Open as a modal; lock page scroll while it is open.
   useEffect(() => {
@@ -148,14 +135,14 @@ export function VideoPlayer({
   const group = video.hooksGroup
     ? all.filter((v) => v.hooksGroup === video.hooksGroup)
     : [];
-  const mail = `mailto:${email}?subject=${encodeURIComponent(`UGC: podobny do ${video.title.pl}`)}`;
+  const mail = `mailto:${email}?subject=${encodeURIComponent(fmt(t.similarSubject, { title: video.title[lang] }))}`;
   const btn =
     "t-label border-control bg-bg text-text inline-flex min-h-11 min-w-11 items-center justify-center border px-3";
 
   return (
     <dialog
       ref={dialog}
-      aria-label={video.title.pl}
+      aria-label={video.title[lang]}
       onClose={onClose}
       onKeyDown={onKeyDown}
       className="bg-bg text-text md:border-line fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden p-0 backdrop:bg-black/80 md:m-auto md:h-[min(90dvh,56rem)] md:w-[min(64rem,94vw)] md:border"
@@ -181,12 +168,15 @@ export function VideoPlayer({
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
-            onTimeUpdate={(e) =>
-              setTime({
-                now: e.currentTarget.currentTime,
-                total: e.currentTarget.duration || video.durationSec,
-              })
-            }
+            onTimeUpdate={(e) => {
+              const now = e.currentTarget.currentTime;
+              const total = e.currentTarget.duration || video.durationSec;
+              setTime({ now, total });
+              if (now / total >= 0.95 && completed.current !== video.slug) {
+                completed.current = video.slug;
+                track("video_complete", { slug: video.slug });
+              }
+            }}
             onClick={togglePlay}
             className="h-full w-full object-contain md:object-cover"
           />
@@ -229,7 +219,10 @@ export function VideoPlayer({
                 type="button"
                 aria-pressed={muted}
                 onClick={() => {
-                  if (media.current) media.current.muted = !media.current.muted;
+                  if (!media.current) return;
+                  media.current.muted = !media.current.muted;
+                  if (!media.current.muted)
+                    track("sound_on", { slug: video.slug, where: "player" });
                 }}
                 className={btn}
               >
@@ -274,12 +267,12 @@ export function VideoPlayer({
             <Sticker tone={video.status === "live" ? "signal" : "neutral"}>
               {statusLabel[video.status]}
             </Sticker>
-            <Sticker>{formatLabel[video.format]}</Sticker>
+            <Sticker>{copy.labels.format[video.format]}</Sticker>
             <Sticker>{formatDuration(video.durationSec)}</Sticker>
             <Sticker>{video.language.toUpperCase()}</Sticker>
-            <Sticker>{nicheLabel[video.niche]}</Sticker>
+            <Sticker>{copy.labels.niche[video.niche]}</Sticker>
           </div>
-          <h2 className="t-section mt-4 text-3xl">{video.title.pl}</h2>
+          <h2 className="t-section mt-4 text-3xl">{video.title[lang]}</h2>
           {video.telemetry && video.telemetry.length > 0 && (
             <div className="mt-3">
               <Telemetry items={video.telemetry} />
@@ -296,7 +289,7 @@ export function VideoPlayer({
               video[key] ? (
                 <div key={key}>
                   <dt className="t-label text-subtle">{label}</dt>
-                  <dd className="t-body">{video[key]!.pl}</dd>
+                  <dd className="t-body">{video[key]![lang]}</dd>
                 </div>
               ) : null,
             )}
@@ -311,8 +304,14 @@ export function VideoPlayer({
                     <button
                       type="button"
                       aria-pressed={g.slug === video.slug}
-                      aria-label={`${t.hooks}: ${String.fromCharCode(65 + i)}, ${g.title.pl}`}
-                      onClick={() => onChange(g.slug)}
+                      aria-label={`${t.hooks}: ${String.fromCharCode(65 + i)}, ${g.title[lang]}`}
+                      onClick={() => {
+                        track("hook_variant_switch", {
+                          slug: g.slug,
+                          from: video.slug,
+                        });
+                        onChange(g.slug);
+                      }}
                       className={`${btn} ${g.slug === video.slug ? "bg-volt text-on-volt border-volt" : ""}`}
                     >
                       {String.fromCharCode(65 + i)}
@@ -349,6 +348,9 @@ export function VideoPlayer({
             )}
             <a
               href={mail}
+              onClick={() =>
+                track("mailto_click", { where: "player", slug: video.slug })
+              }
               className="t-label bg-volt text-on-volt border-volt inline-flex min-h-11 items-center border px-5 font-semibold"
             >
               {t.similar}
@@ -357,7 +359,11 @@ export function VideoPlayer({
         </aside>
       </div>
       <p aria-live="polite" className="sr-only">
-        {t.announce(index + 1, list.length, video.title.pl)}
+        {fmt(t.announce, {
+          i: index + 1,
+          n: list.length,
+          title: video.title[lang],
+        })}
       </p>
     </dialog>
   );

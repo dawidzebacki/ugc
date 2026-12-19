@@ -7,7 +7,7 @@ export function SiteShell({
   children,
 }: {
   lang: Lang;
-  email?: string;
+  email: string;
   children: React.ReactNode;
 }) {
   const t = messages[lang];

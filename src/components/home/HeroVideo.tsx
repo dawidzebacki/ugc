@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ViewfinderFrame } from "@/components/ui/ViewfinderFrame";
+import { track } from "@/lib/analytics";
 import { mediaUrl } from "@/lib/media";
 
 const tc = (s: number) =>
@@ -50,6 +51,7 @@ export function HeroVideo({
     el.loop = !next;
     el.play().catch(() => {});
     setSound(next);
+    if (next) track("sound_on", { slug, where: "hero" });
   }
 
   return (

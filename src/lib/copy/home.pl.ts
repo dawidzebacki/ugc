@@ -1,7 +1,7 @@
 // All visible Polish copy of the home page. Everything here is DRAFT copy
 // until Dawid approves it (PLAN.md, phase 3), except text marked "approved".
 
-export const home = {
+export const homePl = {
   // DRAFT copy
   hero: {
     eyebrow: "UGC CREATOR · POMORZE · PL / EN",
@@ -29,7 +29,7 @@ export const home = {
     formatFilter: "Format",
     all: "Wszystkie",
     empty: "Brak filmów dla tego filtra.",
-    count: (n: number) => `Pokazano: ${n}`,
+    count: "Pokazano: {n}",
   },
   // DRAFT copy
   why: {
@@ -99,7 +99,7 @@ export const home = {
       ["Reklama płatna", "licencja 30, 60 albo 90 dni, płatna osobno."],
       ["Reklama z konta Dawida (Spark Ads, whitelisting)", "osobna pozycja."],
       ["Muzyka", "licencja dopasowana do sposobu użycia."],
-    ] as const,
+    ] as [string, string][],
   },
   // DRAFT copy
   packages: {
@@ -132,8 +132,56 @@ export const home = {
       ["Wycena", "w 24 h po briefie"],
       ["Języki nagrań", "PL, EN"],
       ["Lokalizacja", "Pomorze"],
-    ] as const,
+    ] as [string, string][],
     socials: { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" },
+  },
+  brand: {
+    // DRAFT copy
+    greeting: (name: string) => `Cześć, ${name}. Ta strona jest dla Was.`,
+    ideas: (n: number, product: string) =>
+      `${n} ${n === 1 ? "pomysł" : n < 5 ? "pomysły" : "pomysłów"} na film o: ${product}`,
+    spec: (name: string) => `Film próbny nagrany dla ${name}`,
+    portfolio: "A tu reszta moich filmów.",
+  },
+  labels: {
+    niche: {
+      strength: "Siła i siłownia",
+      running: "Bieganie",
+      "outdoor-dog": "Outdoor i pies",
+      tech: "Tech i aplikacje",
+    },
+    format: {
+      "talking-head": "Gadająca głowa",
+      demo: "Demo produktu",
+      unboxing: "Unboxing",
+      voiceover: "Voiceover",
+      aesthetic: "Estetyczne ujęcia",
+      testimonial: "Opinia",
+      "app-demo": "Demo aplikacji",
+    },
+  },
+  player: {
+    close: "Zamknij",
+    prev: "Poprzedni film",
+    next: "Następny film",
+    play: "Odtwórz",
+    pause: "Pauza",
+    soundOn: "Włącz dźwięk",
+    soundOff: "Wyłącz dźwięk",
+    progress: "Postęp filmu",
+    details: "Szczegóły",
+    hideDetails: "Ukryj szczegóły",
+    brief: "Brief",
+    approach: "Co zrobiono",
+    result: "Wynik",
+    live: "Zobacz opublikowaną wersję",
+    similar: "Chcę podobny film",
+    similarSubject: "UGC: podobny do {title}",
+    hooks: "Warianty hooka",
+    raw: "Surowe",
+    edit: "Montaż",
+    playTitle: "Odtwórz: {title}",
+    announce: "Film {i} z {n}: {title}",
   },
   header: {
     anchors: [
@@ -147,4 +195,6 @@ export const home = {
     menu: "Menu",
     menuClose: "Zamknij menu",
   },
-} as const;
+};
+
+export type HomeCopy = typeof homePl;

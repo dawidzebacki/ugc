@@ -2,18 +2,24 @@ import { HeroVideo } from "@/components/home/HeroVideo";
 import { ButtonLink } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CopyEmail } from "@/components/ui/CopyEmail";
-import { home } from "@/lib/copy/home.pl";
+import type { HomeCopy } from "@/lib/copy";
 
 const delay = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
+/** `asH2`: brand pages already have an h1 (the greeting), so the headline steps down. */
 export function Hero({
+  copy,
   email,
   featuredSlug,
+  asH2 = false,
 }: {
+  copy: HomeCopy;
   email: string;
   featuredSlug: string;
+  asH2?: boolean;
 }) {
-  const c = home.hero;
+  const c = copy.hero;
+  const Heading = asH2 ? "h2" : "h1";
   return (
     <section
       aria-labelledby="hero-h"
@@ -24,13 +30,13 @@ export function Hero({
           <p className="t-label text-subtle enter" style={delay(0)}>
             {c.eyebrow}
           </p>
-          <h1
+          <Heading
             id="hero-h"
             className="t-display t-display--long enter mt-3 md:mt-4"
             style={delay(1)}
           >
             {c.headline}
-          </h1>
+          </Heading>
         </div>
         {/* Phone: the film sits right under the headline, inside the first screen. */}
         <div

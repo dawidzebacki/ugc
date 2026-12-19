@@ -11,19 +11,22 @@ import { VideoPlayer } from "@/components/home/VideoPlayer";
 import { FilterButton } from "@/components/ui/FilterButton";
 import { VideoCard } from "@/components/ui/VideoCard";
 import type { Video } from "@/lib/content/schemas";
-import { home } from "@/lib/copy/home.pl";
-import {
-  formatDuration,
-  formatLabel,
-  nicheLabel,
-  statusLabel,
-} from "@/lib/labels";
+import type { GridCopy } from "@/lib/copy";
+import { fmt } from "@/lib/fmt";
+import type { Lang } from "@/lib/site";
+import { FORMATS, NICHES, formatDuration, statusLabel } from "@/lib/labels";
 import { MEDIA_BASE, mediaUrl } from "@/lib/media";
 
 const NICHE_PARAM = "nisza";
 const FORMAT_PARAM = "format";
 
-type Props = { videos: Video[]; nicheFirst?: Video["niche"]; email: string };
+type Props = {
+  videos: Video[];
+  nicheFirst?: Video["niche"];
+  email: string;
+  copy: GridCopy;
+  lang: Lang;
+};
 
 const FILM_PARAM = "film";
 const MAX_PREVIEWS = 2;
@@ -41,19 +44,16 @@ const getSearch = () => window.location.search;
 const getServerSearch = () => "";
 
 /** Niche and format filters. State lives in the URL (?nisza=&format=) and changes without a reload. */
-export function VideoGrid({ videos, nicheFirst, email }: Props) {
-  const c = home.videos;
+export function VideoGrid({ videos, nicheFirst, email, copy, lang }: Props) {
+  const c = copy.videos;
+  const nicheLabel = copy.labels.niche;
+  const formatLabel = copy.labels.format;
   // The server snapshot is "" so static HTML and first client render both show everything.
   const search = useSyncExternalStore(subscribe, getSearch, getServerSearch);
   const q = new URLSearchParams(search);
   const nParam = q.get(NICHE_PARAM);
   const fParam = q.get(FORMAT_PARAM);
-  const niche =
-    nParam && nParam in nicheLabel
-      ? nParam
-      : search === ""
-        ? (nicheFirst ?? null)
-        : null;
+  const niche = nParam && nParam in nicheLabel ? nParam : null;
   const format = fParam && fParam in formatLabel ? fParam : null;
 
   const filmParam = q.get(FILM_PARAM);
@@ -167,17 +167,20 @@ export function VideoGrid({ videos, nicheFirst, email }: Props) {
     window.dispatchEvent(new Event(EVENT));
   }
 
-  const niches = (Object.keys(nicheLabel) as Video["niche"][]).filter((n) =>
-    videos.some((v) => v.niche === n),
-  );
-  const formats = (Object.keys(formatLabel) as Video["format"][]).filter((f) =>
-    videos.some((v) => v.format === f),
-  );
+  // On a brand page its niche leads the filter row and the grid.
+  const niches = [...NICHES]
+    .sort((a, b) => Number(b === nicheFirst) - Number(a === nicheFirst))
+    .filter((n) => videos.some((v) => v.niche === n));
+  const formats = FORMATS.filter((f) => videos.some((v) => v.format === f));
   const shown = videos
     .filter(
       (v) => (!niche || v.niche === niche) && (!format || v.format === format),
     )
-    .sort((a, b) => a.order - b.order);
+    .sort(
+      (a, b) =>
+        Number(b.niche === nicheFirst) - Number(a.niche === nicheFirst) ||
+        a.order - b.order,
+    );
 
   return (
     <div>
@@ -198,7 +201,7 @@ export function VideoGrid({ videos, nicheFirst, email }: Props) {
         />
       </div>
       <p role="status" className="t-label text-subtle mt-6">
-        {c.count(shown.length)}
+        {fmt(c.count, { n: shown.length })}
       </p>
       {shown.length === 0 && <p className="t-body mt-4">{c.empty}</p>}
       <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
@@ -206,7 +209,8 @@ export function VideoGrid({ videos, nicheFirst, email }: Props) {
           <li key={v.slug}>
             <VideoCard
               slug={v.slug}
-              title={v.title.pl}
+              title={v.title[lang]}
+              playPrefix={fmt(copy.player.playTitle, { title: "" })}
               posterBase={`${MEDIA_BASE}/${v.slug}`}
               meta={[
                 statusLabel[v.status],
@@ -242,6 +246,8 @@ export function VideoGrid({ videos, nicheFirst, email }: Props) {
           }
           all={videos}
           email={email}
+          copy={copy}
+          lang={lang}
           onChange={changeFilm}
           onClose={() => closeFilm(current.slug)}
         />

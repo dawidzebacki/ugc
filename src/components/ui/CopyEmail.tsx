@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { track } from "@/lib/analytics";
 
 export function CopyEmail({
   email,
@@ -18,6 +19,7 @@ export function CopyEmail({
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
+      track("email_copy");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard blocked: the address is plain text next to the button, so selecting it still works.

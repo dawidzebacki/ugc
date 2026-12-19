@@ -1,26 +1,39 @@
 import { PhotoSlot, Section } from "@/components/home/Section";
 import { VideoGrid } from "@/components/home/VideoGrid";
-import { ButtonLink } from "@/components/ui/Button";
 import { CopyEmail } from "@/components/ui/CopyEmail";
-import { home } from "@/lib/copy/home.pl";
+import { TrackedButtonLink } from "@/components/ui/TrackedLink";
+import { gridCopy, type HomeCopy } from "@/lib/copy";
+import type { Lang } from "@/lib/site";
 import type { Profile, Testimonial, Video } from "@/lib/content/schemas";
 
 export function VideosSection({
   videos,
   email,
+  copy,
+  lang,
+  nicheFirst,
 }: {
   videos: Video[];
   email: string;
+  copy: HomeCopy;
+  lang: Lang;
+  nicheFirst?: Video["niche"];
 }) {
   return (
-    <Section id="filmy" label={home.videos.label} title={home.videos.title}>
-      <VideoGrid videos={videos} email={email} />
+    <Section id="filmy" label={copy.videos.label} title={copy.videos.title}>
+      <VideoGrid
+        videos={videos}
+        email={email}
+        copy={gridCopy(copy)}
+        lang={lang}
+        nicheFirst={nicheFirst}
+      />
     </Section>
   );
 }
 
-export function WhySection() {
-  const c = home.why;
+export function WhySection({ copy }: { copy: HomeCopy }) {
+  const c = copy.why;
   return (
     <Section id="dlaczego-ja" label={c.label} title={c.title}>
       <ul className="grid gap-4 md:grid-cols-3">
@@ -42,8 +55,8 @@ export function WhySection() {
   );
 }
 
-export function StudioSection() {
-  const c = home.studio;
+export function StudioSection({ copy }: { copy: HomeCopy }) {
+  const c = copy.studio;
   return (
     <Section id="studio" label={c.label} title={c.title}>
       <div className="grid gap-8 md:grid-cols-2">
@@ -64,13 +77,21 @@ export function StudioSection() {
   );
 }
 
-export function CollabSection({ deliveryDays }: { deliveryDays?: number }) {
-  const c = home.collab;
+export function CollabSection({
+  copy,
+  lang,
+  deliveryDays,
+}: {
+  copy: HomeCopy;
+  lang: Lang;
+  deliveryDays?: number;
+}) {
+  const c = copy.collab;
   const days =
     deliveryDays !== undefined
-      ? `${c.deliveryPrefix} ${deliveryDays} ${deliveryDays === 1 ? "dnia" : "dni"}.`
+      ? `${c.deliveryPrefix} ${deliveryDays} ${lang === "pl" ? (deliveryDays === 1 ? "dnia" : "dni") : deliveryDays === 1 ? "day" : "days"}.`
       : process.env.SITE_ENV !== "production"
-        ? `${c.deliveryPrefix} TODO(dawid) dni.`
+        ? `${c.deliveryPrefix} TODO(dawid) ${lang === "pl" ? "dni" : "days"}.`
         : null;
   return (
     <Section id="wspolpraca" label={c.label} title={c.title}>
@@ -115,8 +136,8 @@ export function CollabSection({ deliveryDays }: { deliveryDays?: number }) {
   );
 }
 
-export function PackagesSection() {
-  const c = home.packages;
+export function PackagesSection({ copy }: { copy: HomeCopy }) {
+  const c = copy.packages;
   return (
     <Section id="pakiety" label={c.label} title={c.title}>
       <ul className="grid gap-4 md:grid-cols-3">
@@ -133,9 +154,17 @@ export function PackagesSection() {
 }
 
 /** Hidden until content/testimonials.ts has entries. Never ships sample quotes. */
-export function TestimonialsSection({ items }: { items: Testimonial[] }) {
+export function TestimonialsSection({
+  items,
+  copy,
+  lang,
+}: {
+  items: Testimonial[];
+  copy: HomeCopy;
+  lang: Lang;
+}) {
   if (items.length === 0) return null;
-  const c = home.testimonials;
+  const c = copy.testimonials;
   return (
     <Section id="opinie" label={c.label} title={c.title}>
       <ul className="grid gap-4 md:grid-cols-2">
@@ -144,7 +173,7 @@ export function TestimonialsSection({ items }: { items: Testimonial[] }) {
             key={t.author + t.brand}
             className="bg-surface border-line border p-5"
           >
-            <blockquote className="t-body">{t.quote.pl}</blockquote>
+            <blockquote className="t-body">{t.quote[lang]}</blockquote>
             <p className="t-label text-subtle mt-3">
               {t.author}, {t.role}, {t.brand}
             </p>
@@ -155,8 +184,14 @@ export function TestimonialsSection({ items }: { items: Testimonial[] }) {
   );
 }
 
-export function ContactSection({ profile }: { profile: Profile }) {
-  const c = home.contact;
+export function ContactSection({
+  profile,
+  copy,
+}: {
+  profile: Profile;
+  copy: HomeCopy;
+}) {
+  const c = copy.contact;
   const socials = (Object.keys(c.socials) as (keyof typeof c.socials)[]).filter(
     (k) => profile.socials[k],
   );
@@ -166,20 +201,27 @@ export function ContactSection({ profile }: { profile: Profile }) {
       <div className="mt-6 text-lg md:text-2xl">
         <CopyEmail
           email={profile.email}
-          copyLabel={home.hero.copy}
-          copiedLabel={home.hero.copied}
+          copyLabel={copy.hero.copy}
+          copiedLabel={copy.hero.copied}
         />
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        <ButtonLink
-          href={`mailto:${profile.email}?subject=${encodeURIComponent(home.header.mailSubject)}`}
+        <TrackedButtonLink
+          event="mailto_click"
+          where="contact"
+          href={`mailto:${profile.email}?subject=${encodeURIComponent(copy.header.mailSubject)}`}
         >
-          {home.header.write}
-        </ButtonLink>
+          {copy.header.write}
+        </TrackedButtonLink>
         {profile.calendly && (
-          <ButtonLink variant="ghost" href={profile.calendly}>
+          <TrackedButtonLink
+            event="calendly_click"
+            where="contact"
+            variant="ghost"
+            href={profile.calendly}
+          >
             {c.calendly}
-          </ButtonLink>
+          </TrackedButtonLink>
         )}
       </div>
       {socials.length > 0 && (
