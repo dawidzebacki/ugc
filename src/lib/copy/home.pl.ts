@@ -108,7 +108,7 @@ export const homePl = {
     items: [
       {
         title: "Pojedynczy film",
-        body: "1 film 15–45 s, 3 hooki, napisy, 1 runda poprawek.",
+        body: "1 film 15-45 s, 3 hooki, napisy, 1 runda poprawek.",
       },
       {
         title: "Pakiet testowy",

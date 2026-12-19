@@ -19,7 +19,8 @@ const manifest: MediaManifest = existsSync(manifestPath)
 
 let media: MediaManifest;
 let mediaSource: string;
-if (process.env.CI) {
+// CI and Vercel (no gitignored public/media-dev there) validate against the committed manifest.
+if (process.env.CI || process.env.VERCEL || !existsSync(mediaDev)) {
   media = manifest;
   mediaSource = "media-manifest.json";
 } else {

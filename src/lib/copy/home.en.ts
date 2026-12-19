@@ -105,7 +105,7 @@ export const homeEn: HomeCopy = {
     items: [
       {
         title: "Single video",
-        body: "1 video of 15–45 s, 3 hooks, captions, 1 round of revisions.",
+        body: "1 video of 15-45 s, 3 hooks, captions, 1 round of revisions.",
       },
       {
         title: "Test pack",
